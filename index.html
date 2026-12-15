@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRA Life Bingo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    font-family: system-ui, sans-serif;
+    background: #f0f4f8;
+    padding: 16px;
+  }
+  h1 { font-size: 1.4rem; color: #1e293b; }
+  #board {
+    display: grid;
+    grid-template-columns: repeat(3, 88px);
+    gap: 10px;
+  }
+  #board button {
+    width: 88px; height: 88px;
+    font-size: 2rem; font-weight: 700;
+    border: 3px solid #94a3b8;
+    border-radius: 12px;
+    background: #fff;
+    color: #334155;
+    cursor: pointer;
+    transition: background .15s, transform .15s;
+    -webkit-user-select: none; user-select: none;
+  }
+  #board button:active { transform: scale(.95); }
+  #board button.marked { background: #fbbf24; border-color: #b45309; }
+  #board button.win { background: #22c55e; border-color: #166534; color: #fff; }
+  #msg {
+    font-size: 1.5rem; font-weight: 700; color: #166534;
+    visibility: hidden; height: 1.5em;
+  }
+  #msg.show { visibility: visible; }
+  @media (max-width: 400px) {
+    #board { grid-template-columns: repeat(3, 30vw); gap: 8px; }
+    #board button { width: auto; height: 30vw; }
+  }
+</style>
+</head>
+<body>
+<h1>CRA Life Bingo</h1>
+<div id="board" aria-label="Bảng số"></div>
+<p id="msg" role="status">🏆 Bạn đã thắng!</p>
+<script>
+(function () {
+  var KEY_BOARD = 'bingo-board', KEY_MARKS = 'bingo-marks';
+
+  // ponytail: xóa 2 key localStorage trong DevTools = ván mới; nút new game thêm sau nếu cần
+  var board = load(KEY_BOARD);
+  if (!board || board.length !== 9) {
+    board = [1,2,3,4,5,6,7,8,9];
+    for (var i = board.length - 1; i > 0; i--) {           // Fisher–Yates
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = board[i]; board[i] = board[j]; board[j] = t;
+    }
+    save(KEY_BOARD, board);
+  }
+
+  var marks = load(KEY_MARKS) || [];                        // chỉ số ô đã chọn, sống qua reload
+  var boardEl = document.getElementById('board');
+  var msgEl = document.getElementById('msg');
+  var cells = board.map(function (n, idx) {
+    var b = document.createElement('button');
+    b.textContent = n;
+    b.addEventListener('click', function () { toggle(idx); });
+    boardEl.appendChild(b);
+    return b;
+  });
+
+  var LINES = [                                           // 8 dòng thắng
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+
+  function toggle(i) {
+    var pos = marks.indexOf(i);
+    if (pos === -1) marks.push(i); else marks.splice(pos, 1);
+    save(KEY_MARKS, marks);
+    render();
+  }
+
+  function render() {
+    var winIdx = {};
+    var won = LINES.some(function (line) {
+      return line.every(function (i) { return marks.indexOf(i) !== -1; });
+    });
+    if (won) LINES.forEach(function (line) {
+      if (line.every(function (i) { return marks.indexOf(i) !== -1; }))
+        line.forEach(function (i) { winIdx[i] = 1; });
+    });
+    cells.forEach(function (b, idx) {
+      b.classList.toggle('marked', marks.indexOf(idx) !== -1);
+      b.classList.toggle('win', !!winIdx[idx]);
+    });
+    msgEl.classList.toggle('show', won);
+  }
+
+  function load(key) {
+    try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; }
+  }
+  function save(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
