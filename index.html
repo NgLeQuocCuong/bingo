@@ -46,12 +46,21 @@
     #board { grid-template-columns: repeat(3, 30vw); gap: 8px; }
     #board button { width: auto; height: 30vw; }
   }
+  #reset {
+    padding: 10px 24px;
+    font-size: 1rem; font-weight: 600;
+    border: 2px solid #94a3b8; border-radius: 10px;
+    background: #fff; color: #334155;
+    cursor: pointer;
+  }
+  #reset:active { background: #e2e8f0; }
 </style>
 </head>
 <body>
 <h1>CRA Life Bingo</h1>
 <div id="board" aria-label="Bảng số"></div>
 <p id="msg" role="status">🏆 Bạn đã thắng!</p>
+<button id="reset">Reset ô đã chọn</button>
 <script>
 (function () {
   var KEY_BOARD = 'bingo-board', KEY_MARKS = 'bingo-marks';
@@ -70,6 +79,21 @@
   var marks = load(KEY_MARKS) || [];                        // chỉ số ô đã chọn, sống qua reload
   var boardEl = document.getElementById('board');
   var msgEl = document.getElementById('msg');
+
+  var resetTimes = [];                                     // ponytail: bấm 5 lần / 2s = reset cả bảng (dev, xóa sau)
+  document.getElementById('reset').addEventListener('click', function () {
+    marks = [];
+    save(KEY_MARKS, marks);
+    render();
+    var now = Date.now();
+    resetTimes = resetTimes.filter(function (t) { return now - t < 2000; });
+    resetTimes.push(now);
+    if (resetTimes.length >= 5) {
+      localStorage.removeItem(KEY_BOARD);
+      location.reload();
+    }
+  });
+
   var cells = board.map(function (n, idx) {
     var b = document.createElement('button');
     b.textContent = n;
