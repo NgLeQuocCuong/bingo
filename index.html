@@ -20,12 +20,12 @@
   h1 { font-size: 1.4rem; color: #1e293b; }
   #board {
     display: grid;
-    grid-template-columns: repeat(3, 88px);
-    gap: 10px;
+    grid-template-columns: repeat(4, 72px);
+    gap: 8px;
   }
   #board button {
-    width: 88px; height: 88px;
-    font-size: 2rem; font-weight: 700;
+    width: 72px; height: 72px;
+    font-size: 1.6rem; font-weight: 700;
     border: 3px solid #94a3b8;
     border-radius: 12px;
     background: #fff;
@@ -43,8 +43,8 @@
   }
   #msg.show { visibility: visible; }
   @media (max-width: 400px) {
-    #board { grid-template-columns: repeat(3, 30vw); gap: 8px; }
-    #board button { width: auto; height: 30vw; }
+    #board { grid-template-columns: repeat(4, 22vw); gap: 6px; }
+    #board button { width: auto; height: 22vw; }
   }
   #reset {
     padding: 10px 24px;
@@ -67,13 +67,15 @@
 
   // ponytail: xóa 2 key localStorage trong DevTools = ván mới; nút new game thêm sau nếu cần
   var board = load(KEY_BOARD);
-  if (!board || board.length !== 9) {
-    board = [1,2,3,4,5,6,7,8,9];
+  if (!board || board.length !== 16) {                      // 16 = 4x4; bảng cũ 3x3 bị sinh lại
+    board = [];
+    for (var k = 1; k <= 16; k++) board.push(k);
     for (var i = board.length - 1; i > 0; i--) {           // Fisher–Yates
       var j = Math.floor(Math.random() * (i + 1));
       var t = board[i]; board[i] = board[j]; board[j] = t;
     }
     save(KEY_BOARD, board);
+    localStorage.removeItem(KEY_MARKS);                    // marks cũ không còn ý nghĩa
   }
 
   var marks = load(KEY_MARKS) || [];                        // chỉ số ô đã chọn, sống qua reload
@@ -102,11 +104,13 @@
     return b;
   });
 
-  var LINES = [                                           // 8 dòng thắng
-    [0,1,2],[3,4,5],[6,7,8],
-    [0,3,6],[1,4,7],[2,5,8],
-    [0,4,8],[2,4,6]
-  ];
+  var LINES = [];                                         // thắng = 3 ô liên tiếp ngang/dọc/chéo trên 4x4
+  for (var r = 0; r < 4; r++) for (var c = 0; c < 4; c++) {
+    if (c < 2) LINES.push([r*4+c, r*4+c+1, r*4+c+2]);                  // ngang
+    if (r < 2) LINES.push([r*4+c, (r+1)*4+c, (r+2)*4+c]);              // dọc
+    if (r < 2 && c < 2) LINES.push([r*4+c, (r+1)*4+c+1, (r+2)*4+c+2]); // chéo \
+    if (r < 2 && c > 1) LINES.push([r*4+c, (r+1)*4+c-1, (r+2)*4+c-2]); // chéo /
+  }
 
   function toggle(i) {
     var pos = marks.indexOf(i);
