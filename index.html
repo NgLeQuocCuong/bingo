@@ -104,13 +104,11 @@
     return b;
   });
 
-  var LINES = [];                                         // thắng = 3 ô liên tiếp ngang/dọc/chéo trên 4x4
-  for (var r = 0; r < 4; r++) for (var c = 0; c < 4; c++) {
-    if (c < 2) LINES.push([r*4+c, r*4+c+1, r*4+c+2]);                  // ngang
-    if (r < 2) LINES.push([r*4+c, (r+1)*4+c, (r+2)*4+c]);              // dọc
-    if (r < 2 && c < 2) LINES.push([r*4+c, (r+1)*4+c+1, (r+2)*4+c+2]); // chéo \
-    if (r < 2 && c > 1) LINES.push([r*4+c, (r+1)*4+c-1, (r+2)*4+c-2]); // chéo /
-  }
+  var LINES = [                                           // 10 dòng thắng: 4 hàng, 4 cột, 2 chéo (thắng = đủ 4 ô)
+    [0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15],
+    [0,4,8,12],[1,5,9,13],[2,6,10,14],[3,7,11,15],
+    [0,5,10,15],[3,6,9,12]
+  ];
 
   function toggle(i) {
     var pos = marks.indexOf(i);
